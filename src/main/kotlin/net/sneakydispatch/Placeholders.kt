@@ -118,7 +118,7 @@ class Placeholders : PlaceholderExpansion() {
             "unit" -> {
                 val unitManager = SneakyDispatch.getUnitManager()
                 if (!unitManager.isOnDuty(player)) "none"
-                else unitManager.getUnit(player)?.players?.joinToString("|") { it.name } ?: "none"
+                else unitManager.getUnit(player)?.players?.filter { it == player || player.canSee(it) }?.joinToString("|") { it.name } ?: "none"
             }
 
             else -> {
