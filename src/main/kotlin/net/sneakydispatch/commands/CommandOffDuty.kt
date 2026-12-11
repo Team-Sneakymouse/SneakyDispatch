@@ -62,6 +62,7 @@ class CommandOffDuty : CommandBase("offduty") {
             val leaverName = if (SneakyDispatch.isPapiActive()) PlaceholderAPI.setPlaceholders(sender, template) else template
             val unitManager = SneakyDispatch.getUnitManager()
             currentUnit.players.toList().filter { unitManager.getUnit(it) === currentUnit }.forEach { player ->
+                if (player != sender && !player.canSee(sender)) return@forEach   // vanished staff: don't announce them
                 player.sendMessage(TextUtility.convertToComponent("&e$leaverName has gone off duty."))
             }
         } else {
