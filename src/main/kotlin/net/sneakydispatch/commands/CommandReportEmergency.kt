@@ -61,7 +61,7 @@ class CommandReportEmergency : CommandBase("reportemergency") {
             val radiusSq = SneakyDispatch.getInstance().config.getInt("emergency-radius").toDouble().pow(2)
             var incremented = false
             SneakyDispatch.getDispatchManager().getEmergencies().forEach {
-                if (it.location.distanceSquared(player.location) <= radiusSq) {
+                if (it.isNear(player.location, radiusSq)) {
                     it.reportedAmount++
                     incremented = true
                 }

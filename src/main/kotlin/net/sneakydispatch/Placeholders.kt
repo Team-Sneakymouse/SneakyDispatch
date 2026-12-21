@@ -80,7 +80,7 @@ class Placeholders : PlaceholderExpansion() {
 
                 // Filter emergencies within the allowed radius and concatenate their names with a pipe.
                 val nearbyEmergencies = emergencies.filter {
-                    it.location.distanceSquared(playerLocation) <= maxDistSq
+                    it.isNear(playerLocation, maxDistSq)
                 }.joinToString("|") { it.getName() }
 
                 // Return the concatenated names or "none" if no emergencies are nearby.

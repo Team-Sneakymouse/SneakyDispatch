@@ -242,6 +242,11 @@ data class Emergency(val category: EmergencyCategory, val player: Player) {
         }
     }
 
+    /** Whether [other] is in this emergency's world and within the squared distance [radiusSq] of it. */
+    fun isNear(other: Location, radiusSq: Double): Boolean {
+        return location.isWorldLoaded && location.world == other.world && location.distanceSquared(other) <= radiusSq
+    }
+
     /** Checks if the emergency has expired based on its duration. */
     fun isExpired(): Boolean {
         return (System.currentTimeMillis() >= startTime + category.durationMillis)
