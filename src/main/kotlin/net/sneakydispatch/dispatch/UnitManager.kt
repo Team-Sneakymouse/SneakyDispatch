@@ -244,7 +244,8 @@ data class Unit(var players: MutableSet<Player>) {
 
     private fun addPlayerNow(player: Player) {
         // One batch: moving from another unit into this one is not seen as off duty then on duty.
-        SneakyDispatch.getUnitManager().units.forEach {
+        // Over a copy: leaving a unit can disband it, which takes it out of the list.
+        SneakyDispatch.getUnitManager().units.toList().forEach {
             if (it.players.contains(player)) {
                 it.removePlayer(player)
             }
