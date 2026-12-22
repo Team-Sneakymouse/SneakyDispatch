@@ -89,6 +89,7 @@ class DispatchManager {
     /**
      * Dispatches a paladin (player) to an ongoing emergency. The player being dispatched will receive
      * a self-dispatch command, while other paladins will receive a notification about the dispatch.
+     * Picking the same emergency again only points the player there again: they count once and the others hear it once.
      *
      * @param uuid The UUID of the emergency.
      * @param pl The player (paladin) to dispatch.
@@ -96,7 +97,7 @@ class DispatchManager {
     fun dispatch(uuid: String, pl: Player) {
         val emergency = emergencies[uuid] ?: return
 
-        emergency.incrementDispatched()
+        val firstTime = emergency.addResponder(pl)
 
         // The dispatched paladin is sent there; the other paladins on a paladin character hear about it.
         val units = SneakyDispatch.getUnitManager()
@@ -105,7 +106,7 @@ class DispatchManager {
         for (player in units.getPaladins()) {
             if (!player.isOnline || !units.isPaladinOnDuty(player)) continue
             if (player == pl) DispatchEffects.play(DispatchEffects.DISPATCHED_SELF, player, vars, emergency)
-            else DispatchEffects.play(DispatchEffects.DISPATCHED_OTHER, player, other, emergency)
+            else if (firstTime) DispatchEffects.play(DispatchEffects.DISPATCHED_OTHER, player, other, emergency)
         }
     }
 

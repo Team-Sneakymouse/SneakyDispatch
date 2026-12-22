@@ -21,7 +21,8 @@ internal const val PALADIN_PLACEHOLDER = "%sneakyvariables_paladin,0%"
 class UnitManager {
 
     val units: MutableList<Unit> = mutableListOf()
-    private val nextDispatchTimeMap: MutableMap<Player, Long> = mutableMapOf()
+    /** By player UUID, so a relog keeps the time and no old Player object is held. */
+    private val nextDispatchTimeMap: MutableMap<UUID, Long> = mutableMapOf()
 
     /**
      * Adds a new unit if none of the players are already in an existing unit.
@@ -65,14 +66,14 @@ class UnitManager {
 
     /** Gets the time until next dispatch for a player. */
     fun getNextDispatchTime(player: Player): Long {
-        return nextDispatchTimeMap.getOrDefault(player, 0L)
+        return nextDispatchTimeMap.getOrDefault(player.uniqueId, 0L)
     }
 
     /** Sets the dispatch time for a player. */
     fun setNextDispatchTime(
         player: Player, nextDispatchTime: Long = System.currentTimeMillis() + SneakyDispatch.getIdleTime()
     ) {
-        nextDispatchTimeMap[player] = nextDispatchTime
+        nextDispatchTimeMap[player.uniqueId] = nextDispatchTime
     }
 
     /**
@@ -244,7 +245,8 @@ data class Unit(var players: MutableSet<Player>) {
 
     private fun addPlayerNow(player: Player) {
         // One batch: moving from another unit into this one is not seen as off duty then on duty.
-        SneakyDispatch.getUnitManager().units.forEach {
+        // Over a copy: leaving a unit can disband it, which takes it out of the list.
+        SneakyDispatch.getUnitManager().units.toList().forEach {
             if (it.players.contains(player)) {
                 it.removePlayer(player)
             }

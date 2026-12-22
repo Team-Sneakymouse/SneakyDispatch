@@ -220,8 +220,11 @@ data class Emergency(val category: EmergencyCategory, val player: Player) {
     /** The start time of the emergency. */
     private var startTime: Long = System.currentTimeMillis() + delay
 
+    /** The players dispatched to handle this emergency, each once. */
+    private val responders = mutableSetOf<UUID>()
+
     /** The number of players dispatched to handle this emergency. */
-    var dispatched: Int = 0
+    val dispatched: Int get() = responders.size
 
     /** The number of times that this particular emergency was reported. */
     var reportedAmount: Int = 1
@@ -242,14 +245,19 @@ data class Emergency(val category: EmergencyCategory, val player: Player) {
         }
     }
 
+    /** Whether [other] is in this emergency's world and within the squared distance [radiusSq] of it. */
+    fun isNear(other: Location, radiusSq: Double): Boolean {
+        return location.isWorldLoaded && location.world == other.world && location.distanceSquared(other) <= radiusSq
+    }
+
     /** Checks if the emergency has expired based on its duration. */
     fun isExpired(): Boolean {
         return (System.currentTimeMillis() >= startTime + category.durationMillis)
     }
 
-    /** Increments the count of dispatched responders. */
-    fun incrementDispatched() {
-        dispatched++
+    /** Counts the player as a responder; false when they already are one. */
+    fun addResponder(player: Player): Boolean {
+        return responders.add(player.uniqueId)
     }
 
     /** Gets the maximum number of responders allowed for this emergency. */
