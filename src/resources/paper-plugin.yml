@@ -28,6 +28,11 @@ dependencies:
       load: OMIT
       required: false
       join-classpath: true
+    # The Duel Disks' card bonuses; no load ordering.
+    SneakyCardGames:
+      load: OMIT
+      required: false
+      join-classpath: true
     # Defines the paladin and badge_number character variables on enable.
     SneakyVariables:
       load: BEFORE

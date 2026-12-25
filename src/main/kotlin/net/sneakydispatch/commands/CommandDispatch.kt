@@ -49,7 +49,7 @@ class CommandDispatch : CommandBase("dispatch") {
 
         // Create and populate the emergency inventory.
         val holder = EmergencyInventoryHolder()
-        holder.populateInventory()
+        holder.populateInventory(player)
 
         // Open the populated emergency inventory for the specified player.
         player.openInventory(holder.inventory)

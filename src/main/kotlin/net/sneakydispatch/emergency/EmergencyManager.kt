@@ -226,6 +226,9 @@ data class Emergency(val category: EmergencyCategory, val player: Player) {
     /** The number of players dispatched to handle this emergency. */
     val dispatched: Int get() = responders.size
 
+    /** When everyone may know of it (epoch milliseconds; DispatchManager.shows). */
+    var publicAt: Long = 0
+
     /** The number of times that this particular emergency was reported. */
     var reportedAmount: Int = 1
 

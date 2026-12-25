@@ -49,6 +49,17 @@ The paladin steps only play to unit members on a paladin character, as the spell
 duty only clears the badge prefix (above), which was all `paladin-offduty` did. The once-a-minute
 `paladin-encounter-main` cast is gone: that spell had been emptied, as encounters spawn from a passive.
 
+## Duel Disk card bonuses
+
+With SneakyCardGames, these combos change things here (per account):
+
+- `fury-s-little-list`: an on-duty paladin who has it hears of every report 10 seconds before the others, and sees it in
+  the dispatch menu; everyone else, squires included, hears and sees it when the 10 seconds are over. Nobody on duty has
+  it: nothing changes (`DispatchManager.report`)
+- `before-bedtime` (`cards/BeforeBedtime`): once a night (13000 to 23000 on the world's clock) the hotline rings. Within 3
+  minutes at the trouble (an open emergency 60 to 300 blocks away, or a spot 80 to 150 away): 500 gold from
+  SneakyCardGames and a rainbow over it
+
 ## Duty event
 
 SneakyDispatch fires SneakyUtils' `com.sneakyutils.signals.DutyChangedEvent(player, onDuty, role)` when a player's

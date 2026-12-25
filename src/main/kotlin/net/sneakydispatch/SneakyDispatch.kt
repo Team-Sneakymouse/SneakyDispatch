@@ -91,6 +91,8 @@ class SneakyDispatch : JavaPlugin() {
         server.pluginManager.registerEvents(UnitManagerListener(), this)
         server.pluginManager.registerEvents(net.sneakydispatch.squire.SquireHitListener(), this)
         registerDutyListeners(this, dutyTracker)
+        val bedtime = net.sneakydispatch.cards.BeforeBedtime(this)
+        server.scheduler.runTaskTimer(this, Runnable { bedtime.tick() }, 100L, 20L)
 
         // Add permissions for the plugin.
         server.pluginManager.addPermission(Permission("$IDENTIFIER.*"))

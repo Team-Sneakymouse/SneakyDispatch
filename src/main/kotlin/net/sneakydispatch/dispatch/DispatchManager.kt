@@ -1,5 +1,7 @@
 package net.sneakydispatch.dispatch
 
+import net.sneakydispatch.cards.CardBonus
+import org.bukkit.Bukkit
 import net.sneakydispatch.SneakyDispatch
 import net.sneakydispatch.emergency.Emergency
 import net.sneakydispatch.squire.SquireBadge
@@ -47,15 +49,38 @@ class DispatchManager {
 
         // Notify the assigned paladins who are on a paladin character.
         val units = SneakyDispatch.getUnitManager()
+        for (player in emergency.paladins) units.setNextDispatchTime(player)
+
+        // Fury's Little List (a Duel Disk bonus): on-duty paladins who have it hear it, everyone else 10 seconds later.
+        val early = units.getOnDutyPaladins().filter { it.isOnline && CardBonus.on(it, FURY) }.toSet()
+        if (early.isEmpty()) return tell(emergency, emergency.paladins)
+        emergency.publicAt = System.currentTimeMillis() + EARLY_TICKS * 50
+        tell(emergency, early, squires = false)
+        Bukkit.getScheduler().runTaskLater(SneakyDispatch.getInstance(), Runnable {
+            tell(emergency, emergency.paladins.filter { it !in early })
+        }, EARLY_TICKS)
+    }
+
+    /** Tells [players] who are on duty as paladins about a new emergency, and the [squires]. */
+    private fun tell(emergency: Emergency, players: Collection<Player>, squires: Boolean = true) {
+        val units = SneakyDispatch.getUnitManager()
         val vars = DispatchEffects.vars(emergency)
-        for (player in emergency.paladins) {
-            units.setNextDispatchTime(player)
+        for (player in players) {
             if (!player.isOnline || !units.isPaladinOnDuty(player)) continue
             DispatchEffects.play(DispatchEffects.EMERGENCY_REPORTED, player, vars, emergency)
         }
 
         // Paladin Squire Badge holders hear about it too (licenses/LICENSES.md #8).
-        SquireBadge.reported(emergency)
+        if (squires) SquireBadge.reported(emergency)
+    }
+
+    /** Whether [viewer]'s list shows it yet: for ten seconds only those with Fury's Little List see it. */
+    fun shows(emergency: Emergency, viewer: Player): Boolean =
+        System.currentTimeMillis() >= emergency.publicAt || CardBonus.on(viewer, FURY)
+
+    companion object {
+        const val FURY = "fury-s-little-list"
+        const val EARLY_TICKS = 200L
     }
 
     /**
