@@ -229,6 +229,9 @@ data class Emergency(val category: EmergencyCategory, val player: Player) {
     /** When everyone may know of it (epoch milliseconds; DispatchManager.shows). */
     var publicAt: Long = 0
 
+    /** Who answered while only some could see it: the others hear of them when it goes public. */
+    val earlyResponders = LinkedHashSet<Player>()
+
     /** The number of times that this particular emergency was reported. */
     var reportedAmount: Int = 1
 
