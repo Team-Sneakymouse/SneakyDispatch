@@ -76,7 +76,7 @@ class DispatchManager {
 
     /** Whether [viewer]'s list shows it yet: for ten seconds only those with Fury's Little List see it. */
     fun shows(emergency: Emergency, viewer: Player): Boolean =
-        System.currentTimeMillis() >= emergency.publicAt || CardBonus.on(viewer, FURY)
+        System.currentTimeMillis() >= emergency.publicAt || CardBonus.on(viewer, FURY) && SneakyDispatch.getUnitManager().isPaladinOnDuty(viewer)
 
     companion object {
         const val FURY = "fury-s-little-list"
@@ -131,7 +131,7 @@ class DispatchManager {
         for (player in units.getPaladins()) {
             if (!player.isOnline || !units.isPaladinOnDuty(player)) continue
             if (player == pl) DispatchEffects.play(DispatchEffects.DISPATCHED_SELF, player, vars, emergency)
-            else if (firstTime) DispatchEffects.play(DispatchEffects.DISPATCHED_OTHER, player, other, emergency)
+            else if (firstTime && shows(emergency, player)) DispatchEffects.play(DispatchEffects.DISPATCHED_OTHER, player, other, emergency)
         }
     }
 

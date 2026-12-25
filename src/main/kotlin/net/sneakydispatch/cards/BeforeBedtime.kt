@@ -78,7 +78,7 @@ class BeforeBedtime(private val plugin: SneakyDispatch) {
     /** An emergency far enough to be a run, or a spot on the ground near enough for three minutes. */
     private fun trouble(p: Player): Location? {
         val from = p.location
-        SneakyDispatch.getDispatchManager().getEmergencies().map { it.location }
+        SneakyDispatch.getDispatchManager().getEmergencies().filter { !it.isExpired() && System.currentTimeMillis() >= it.publicAt }.map { it.location }
             .filter { it.world == p.world && it.distance(from) in 60.0..300.0 }.minByOrNull { it.distanceSquared(from) }?.let { return it }
         repeat(12) {
             val turn = Random.nextDouble(2 * PI)
