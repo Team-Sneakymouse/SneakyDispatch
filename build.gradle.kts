@@ -43,6 +43,8 @@ dependencies {
 	compileOnly("io.github.team-sneakymouse:sneakywishes:2026.11.10-78665e140963") { isTransitive = false }
 	// soft: duty tracking (DutyChangedEvent) hears character switches and carried squire badges
 	compileOnly("io.github.team-sneakymouse:sneakycharactermanager-paper:2026.11.21-298ecf5699b6") { isTransitive = false }
+	// optional at runtime: the Duel Disks' card bonuses (cards/CardBonus)
+	compileOnly("io.github.team-sneakymouse:sneakycardgames:2026.12.25-724dbe84e2fe") { isTransitive = false }
 	compileOnly("io.github.team-sneakymouse:sneakyitems:2026.11.18-96c4561272da") { isTransitive = false }
 	compileOnly("io.github.team-sneakymouse:sneakyvariables:2026.11.17-986d278ae7a9") { isTransitive = false }
 }

@@ -38,10 +38,11 @@ class EmergencyInventoryHolder : DisplayOnlyInventoryHolder {
      * into the first rows and delayed emergencies into subsequent rows.
      * Ensures the inventory stays within Minecraft size constraints (9 to 54 slots).
      */
-    fun populateInventory() {
+    fun populateInventory(viewer: Player? = null) {
         // Cleanup expired emergencies before populating.
         SneakyDispatch.getDispatchManager().cleanup()
         val emergencies = SneakyDispatch.getDispatchManager().getEmergencies()
+            .filter { viewer == null || SneakyDispatch.getDispatchManager().shows(it, viewer) }
 
         // Count the number of delayed emergencies.
         val delayedEmergenciesCount = emergencies.count { it.delay > 0 }
