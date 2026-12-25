@@ -58,6 +58,8 @@ class DispatchManager {
         tell(emergency, early, squires = false)
         Bukkit.getScheduler().runTaskLater(SneakyDispatch.getInstance(), Runnable {
             tell(emergency, emergency.paladins.filter { it !in early })
+            // who took it before the others knew of it: they hear that now
+            for (pl in emergency.earlyResponders) others(emergency, pl) { it !in early }
         }, EARLY_TICKS)
     }
 
@@ -126,13 +128,18 @@ class DispatchManager {
 
         // The dispatched paladin is sent there; the other paladins on a paladin character hear about it.
         val units = SneakyDispatch.getUnitManager()
-        val vars = DispatchEffects.vars(emergency)
-        val other = vars + ("paladin" to Emergency.formatPaladinDisplayName(pl))
-        for (player in units.getPaladins()) {
-            if (!player.isOnline || !units.isPaladinOnDuty(player)) continue
-            if (player == pl) DispatchEffects.play(DispatchEffects.DISPATCHED_SELF, player, vars, emergency)
-            else if (firstTime && shows(emergency, player)) DispatchEffects.play(DispatchEffects.DISPATCHED_OTHER, player, other, emergency)
-        }
+        if (pl in units.getPaladins() && pl.isOnline && units.isPaladinOnDuty(pl)) DispatchEffects.play(DispatchEffects.DISPATCHED_SELF, pl, DispatchEffects.vars(emergency), emergency)
+        if (!firstTime) return
+        if (System.currentTimeMillis() < emergency.publicAt) emergency.earlyResponders += pl
+        others(emergency, pl) { shows(emergency, it) }
+    }
+
+    /** Tells the other paladins on duty for whom [hears] is true that [pl] is on the way. */
+    private fun others(emergency: Emergency, pl: Player, hears: (Player) -> Boolean) {
+        val units = SneakyDispatch.getUnitManager()
+        val vars = DispatchEffects.vars(emergency) + ("paladin" to Emergency.formatPaladinDisplayName(pl))
+        for (player in units.getPaladins())
+            if (player != pl && player.isOnline && units.isPaladinOnDuty(player) && hears(player)) DispatchEffects.play(DispatchEffects.DISPATCHED_OTHER, player, vars, emergency)
     }
 
     /**
